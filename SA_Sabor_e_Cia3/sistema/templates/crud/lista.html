@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<div class="pagina-topo">
+  <p>{{ crud.descricao }}</p>
+  <div class="acoes">
+    {% block acoes_pagina %}{% endblock %}
+    {% if url_novo %}<a class="botao primario" href="{{ url_novo }}"><i data-lucide="plus"></i>Adicionar {{ crud.singular }}</a>{% endif %}
+  </div>
+</div>
+<section class="cartao">
+  {% if crud.busca or filtros %}
+  <form class="filtros" method="get">
+    {% if crud.busca %}
+    <div class="busca"><i data-lucide="search"></i><input class="input" type="search" name="q" value="{{ termo }}" placeholder="Buscar" aria-label="Buscar"></div>
+    {% endif %}
+    {% for item in filtros %}
+    <select class="input select" name="{{ item.f.parametro }}" aria-label="{{ item.f.titulo }}" data-filtro-auto>
+      <option value="">{{ item.f.titulo }}: todos</option>
+      {% for valor, rotulo in item.opcoes %}<option value="{{ valor }}" {% if valor == item.valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+    </select>
+    {% endfor %}
+    <button class="botao" type="submit">Filtrar</button>
+    {% if parametros %}<a class="botao" href="{{ url_lista }}">Limpar</a>{% endif %}
+  </form>
+  {% endif %}
+  {% if linhas %}
+  <div class="tabela-area">
+    <table>
+      <thead><tr>
+        {% for coluna in colunas %}<th {% if coluna.tipo == "moeda" or coluna.tipo == "quantidade" %}class="dir"{% endif %}>{{ coluna.titulo }}</th>{% endfor %}
+        {% if tem_acoes %}<th><span hidden>Ações</span></th>{% endif %}
+      </tr></thead>
+      <tbody>
+        {% for linha in linhas %}
+        <tr>
+          {% for celula in linha.celulas %}<td class="{{ celula.tipo }}">{% include "crud/_celula.html" %}</td>{% endfor %}
+          {% if tem_acoes %}
+          <td class="acoes-linha">
+            {% if linha.url_detalhe %}<a class="icone-botao" href="{{ linha.url_detalhe }}" aria-label="Ver detalhes" title="Ver detalhes"><i data-lucide="eye"></i></a>{% endif %}
+            {% if linha.url_editar %}<a class="icone-botao" href="{{ linha.url_editar }}" aria-label="Editar" title="Editar"><i data-lucide="pencil"></i></a>{% endif %}
+            {% if linha.url_excluir %}<button type="button" class="icone-botao perigo" data-excluir="{{ linha.url_excluir }}" data-nome="{{ linha.objeto }}" aria-label="Excluir" title="Excluir"><i data-lucide="trash-2"></i></button>{% endif %}
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="vazio"><i data-lucide="{{ crud.icone }}"></i><strong>Nenhum registro encontrado</strong>{% if termo or parametros %}<span>Ajuste a busca ou os filtros.</span>{% endif %}</div>
+  {% endif %}
+  {% if is_paginated %}
+  <div class="paginacao">
+    <span>Página {{ page_obj.number }} de {{ paginator.num_pages }} · {{ paginator.count }} registros</span>
+    <div>
+      {% if page_obj.has_previous %}<a class="botao mini" href="?{% if parametros %}{{ parametros }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
+      {% if page_obj.has_next %}<a class="botao mini" href="?{% if parametros %}{{ parametros }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

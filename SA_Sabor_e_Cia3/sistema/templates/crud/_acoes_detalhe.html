@@ -1,0 +1,3 @@
+<a class="botao" href="{{ url_lista }}"><i data-lucide="arrow-left"></i>Voltar</a>
+{% if url_editar %}<a class="botao" href="{{ url_editar }}"><i data-lucide="pencil"></i>Editar</a>{% endif %}
+{% if url_excluir %}<button type="button" class="botao perigo-leve" data-excluir="{{ url_excluir }}" data-nome="{{ objeto }}"><i data-lucide="trash-2"></i>Excluir</button>{% endif %}

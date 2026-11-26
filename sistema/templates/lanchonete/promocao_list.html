@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Promoções{% endblock %}
+{% block titulo_topo %}Promoções{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <p>Preços especiais por período. As encerradas continuam registradas.</p>
+  <div class="direita"><a class="botao principal" href="{% url 'promocoes_novo' %}"><i data-lucide="plus"></i>Cadastrar</a></div>
+</div>
+<div class="cartao tabela">
+  <table>
+    <tr><th>Promoção</th><th>Período</th><th>Produtos</th><th>Situação</th><th></th></tr>
+    {% for item in object_list %}
+    <tr>
+      <td>{{ item.nome }}</td><td>{{ item.data_inicio|date:'d/m/Y' }} a {{ item.data_fim|date:'d/m/Y' }}</td><td>{{ item.produtos.all|join:', ' }}</td><td>{{ item.situacao }}</td>
+      {% include "lanchonete/_acoes.html" with editar="promocoes_editar" excluir="promocoes_excluir" %}
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="vazio">Nenhum registro.</td></tr>
+    {% endfor %}
+  </table>
+  {% include "lanchonete/_paginas.html" %}
+</div>
+{% endblock %}

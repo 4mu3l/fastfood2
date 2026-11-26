@@ -1,0 +1,5 @@
+{% comment %} Botões de editar e excluir de uma linha da tabela. {% endcomment %}
+<td class="acoes">
+  <a class="icone" href="{% url editar item.pk %}" title="Editar" aria-label="Editar"><i data-lucide="pencil"></i></a>
+  <a class="icone" href="{% url excluir item.pk %}" title="Excluir" aria-label="Excluir"><i data-lucide="trash-2"></i></a>
+</td>

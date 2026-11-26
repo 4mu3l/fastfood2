@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load sabor %}
+{% block conteudo %}
+<div class="pagina-topo"><p>{{ objeto.cargos_texto }}</p><div class="acoes">{% include "crud/_acoes_detalhe.html" %}</div></div>
+<div class="grade g-2">
+  <section class="cartao"><div class="cartao-topo"><h2>Dados</h2></div><div class="cartao-corpo"><dl class="dados">
+    <div><dt>CPF</dt><dd>{{ objeto.cpf }}</dd></div><div><dt>Telefone</dt><dd>{{ objeto.telefone }}</dd></div>
+    <div><dt>E-mail</dt><dd>{{ objeto.email|default:"—" }}</dd></div><div><dt>Admissão</dt><dd>{{ objeto.data_admissao|date:"d/m/Y" }}</dd></div>
+    <div><dt>Usuário</dt><dd>{{ objeto.usuario.username|default:"Sem acesso" }}</dd></div><div><dt>Situação</dt><dd>{% if objeto.ativo %}<span class="selo green">Ativo</span>{% else %}<span class="selo">Inativo</span>{% endif %}</dd></div>
+  </dl></div></section>
+  <section class="cartao"><div class="cartao-topo"><h2>Histórico de cargos</h2></div>
+    <div class="tabela-area"><table><thead><tr><th>Cargo</th><th>Início</th><th>Término</th></tr></thead><tbody>
+      {% for periodo in historico %}<tr><td class="forte">{{ periodo.cargo.nome }}</td><td>{{ periodo.data_inicio|date:"d/m/Y" }}</td><td>{{ periodo.data_fim|date:"d/m/Y"|default:"Atual" }}</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+</div>
+<section class="cartao"><div class="cartao-topo"><h2>Últimos pedidos atendidos</h2></div>
+  <div class="tabela-area"><table><thead><tr><th>Pedido</th><th>Data e hora</th><th>Cliente</th><th class="dir">Total</th><th>Status</th></tr></thead><tbody>
+    {% for pedido in pedidos %}<tr><td class="forte"><a href="{% url 'pedidos:pedido_detalhe' pedido.pk %}">{{ pedido.codigo }}</a></td><td>{{ pedido.criado_em|date:"d/m/Y H:i" }}</td><td>{{ pedido.cliente.nome|default:"Não identificado" }}</td><td class="moeda">{{ pedido.valor_total|brl }}</td><td><span class="selo {{ pedido.status|tom }}">{{ pedido.get_status_display }}</span></td></tr>
+    {% empty %}<tr><td colspan="5"><div class="vazio"><strong>Nenhum pedido atendido</strong></div></td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

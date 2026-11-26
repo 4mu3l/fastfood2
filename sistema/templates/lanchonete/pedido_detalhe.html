@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block titulo %}Pedido #{{ pedido.id }}{% endblock %}
+{% block titulo_topo %}Pedido #{{ pedido.id }}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <span class="selo {{ pedido.status }}">{{ pedido.get_status_display }}</span>
+  <p>{{ pedido.criado_em|date:"d/m/Y H:i" }} · {{ pedido.get_tipo_atendimento_display }} · {{ pedido.get_modalidade_display }}</p>
+  <div class="direita">
+    {% for valor, nome in proximos %}
+    <form method="post" action="{% url 'mudar_status' pedido.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="status" value="{{ valor }}">
+      <input type="hidden" name="voltar" value="{{ request.path }}">
+      <button class="botao {% if valor == 'cancelado' %}perigo{% else %}principal{% endif %}" type="submit">{% if valor == "cancelado" %}Cancelar pedido{% else %}{{ nome }}{% endif %}</button>
+    </form>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="grade">
+  <div class="cartao tabela">
+    <div class="cartao-titulo"><h2>Itens</h2></div>
+    <table>
+      <tr><th>Produto</th><th class="numero">Qtd.</th><th class="numero">Preço</th><th class="numero">Subtotal</th></tr>
+      {% for item in pedido.itempedido_set.all %}
+      <tr>
+        <td>
+          {{ item.nome }}{% if item.combo %} <small>(combo)</small>{% endif %}
+          {% for variacao in item.variacoes.all %}<br><small>{{ variacao.tipo }}: {{ variacao.nome }}</small>{% endfor %}
+          {% for adicional in item.adicionais.all %}<br><small>+ {{ adicional.nome }}</small>{% endfor %}
+          {% if item.observacao %}<br><small><em>{{ item.observacao }}</em></small>{% endif %}
+        </td>
+        <td class="numero">{{ item.quantidade }}</td>
+        <td class="numero">R$ {{ item.preco_unitario }}</td>
+        <td class="numero">R$ {{ item.subtotal }}</td>
+      </tr>
+      {% endfor %}
+      {% if pedido.utilizacaocupom %}<tr><td colspan="3">Cupom {{ pedido.utilizacaocupom.cupom }}</td><td class="numero">- R$ {{ pedido.utilizacaocupom.valor_desconto }}</td></tr>{% endif %}
+      {% if pedido.entrega %}<tr><td colspan="3">Taxa de entrega</td><td class="numero">R$ {{ pedido.entrega.taxa }}</td></tr>{% endif %}
+      <tr><td colspan="3"><strong>Total</strong></td><td class="numero"><strong>R$ {{ pedido.total }}</strong></td></tr>
+    </table>
+  </div>
+
+  <div class="cartao">
+    <div class="cartao-titulo"><h2>Dados do pedido</h2></div>
+    <div class="cartao-corpo">
+      <p><strong>Cliente:</strong> {{ pedido.cliente|default:"Não identificado" }}</p>
+      <p><strong>Atendente:</strong> {{ pedido.atendente }}</p>
+      {% if pedido.mesa %}<p><strong>Mesa:</strong> {{ pedido.mesa.numero }}</p>{% endif %}
+      {% if pedido.entrega %}
+      <p><strong>Entregador:</strong> {{ pedido.entrega.entregador }}</p>
+      <p><strong>Endereço:</strong> {{ pedido.entrega.endereco }}</p>
+      <p><strong>Entrega:</strong> {{ pedido.entrega.get_status_display }} ({{ pedido.entrega.distancia_km }} km)</p>
+      {% endif %}
+      {% if pedido.observacoes %}<p><strong>Observações:</strong> {{ pedido.observacoes }}</p>{% endif %}
+      <p><strong>Pagamentos:</strong>
+        {% for pagamento in pedido.pagamento_set.all %}{{ pagamento.get_forma_display }} R$ {{ pagamento.valor }}{% if not forloop.last %} + {% endif %}{% endfor %}
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="cartao tabela">
+  <div class="cartao-titulo"><h2>Histórico de status</h2></div>
+  <table>
+    <tr><th>Status</th><th>Data e hora</th><th>Alterado por</th></tr>
+    {% for registro in pedido.historicostatus_set.all %}
+    <tr><td>{{ registro.get_status_display }}</td><td>{{ registro.data_hora|date:"d/m/Y H:i:s" }}</td><td>{{ registro.usuario|default:"-" }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+{% if pedido.avaliacao %}
+<div class="cartao">
+  <div class="cartao-titulo"><h2>Avaliação do cliente</h2></div>
+  <div class="cartao-corpo"><p><strong>Nota {{ pedido.avaliacao.nota }} de 5.</strong> {{ pedido.avaliacao.comentario }}</p></div>
+</div>
+{% elif form_avaliacao %}
+<div class="cartao">
+  <div class="cartao-titulo"><h2>Avaliar pedido (opcional)</h2></div>
+  <div class="cartao-corpo">
+    <form method="post" action="{% url 'avaliar' pedido.pk %}">
+      {% csrf_token %}
+      {% include "lanchonete/_campos.html" with form=form_avaliacao %}
+      <p style="margin-top:10px"><button class="botao principal" type="submit">Salvar avaliação</button></p>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

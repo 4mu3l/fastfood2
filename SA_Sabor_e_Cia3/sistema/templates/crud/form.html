@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+  <div class="alerta-form" role="alert"><i data-lucide="circle-alert"></i>{{ form.non_field_errors }}</div>
+  {% endif %}
+  <section class="cartao">
+    <div class="cartao-topo"><h2>Dados do cadastro</h2></div>
+    <div class="cartao-corpo">
+      <div class="campos">
+        {% for oculto in form.hidden_fields %}{{ oculto }}{% endfor %}
+        {% for campo in form.visible_fields %}{% include "crud/_campo.html" %}{% endfor %}
+      </div>
+    </div>
+  </section>
+  {% for bloco in formsets %}
+  <section class="cartao" data-formset="{{ bloco.prefixo }}">
+    <div class="cartao-topo"><div><h2>{{ bloco.titulo }}</h2><p>{{ bloco.ajuda }}</p></div></div>
+    <div class="cartao-corpo">
+      {{ bloco.formset.management_form }}
+      {% if bloco.formset.non_form_errors %}
+      <div class="alerta-form" role="alert"><i data-lucide="circle-alert"></i>{{ bloco.formset.non_form_errors }}</div>
+      {% endif %}
+      <div data-linhas>
+        {% for form in bloco.formset %}{% include "crud/_linha_formset.html" %}{% endfor %}
+      </div>
+      <template>{% include "crud/_linha_formset.html" with form=bloco.formset.empty_form %}</template>
+      <div class="formset-rodape">
+        <button type="button" class="botao mini" data-adicionar><i data-lucide="plus"></i>Adicionar linha</button>
+      </div>
+    </div>
+  </section>
+  {% endfor %}
+  <div class="barra-acoes">
+    <a class="botao" href="{{ url_lista }}">Cancelar</a>
+    <button class="botao primario" type="submit" data-enviando="Salvando…">Salvar</button>
+  </div>
+</form>
+{% endblock %}

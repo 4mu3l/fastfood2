@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load sabor %}
+{% block conteudo %}
+<div class="pagina-topo"><p>Fornecedor: {{ objeto.fornecedor.nome }}</p><div class="acoes">
+  {% if perms.estoque.add_movimentacaoestoque %}<a class="botao" href="{% url 'estoque:movimentacao_novo' %}"><i data-lucide="arrow-left-right"></i>Registrar movimentação</a>{% endif %}
+  {% include "crud/_acoes_detalhe.html" %}
+</div></div>
+<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
+  <div class="kpi {% if objeto.estoque_baixo %}alerta{% endif %}"><div class="kpi-rotulo">Saldo atual</div><div class="kpi-valor">{{ objeto.quantidade_estoque|qtd }} {{ objeto.unidade }}</div></div>
+  <div class="kpi"><div class="kpi-rotulo">Estoque mínimo</div><div class="kpi-valor">{{ objeto.estoque_minimo|qtd }} {{ objeto.unidade }}</div></div>
+</div>
+<div class="grade g-3-1">
+  <section class="cartao"><div class="cartao-topo"><h2>Movimentações recentes</h2></div>
+    <div class="tabela-area"><table><thead><tr><th>Data e hora</th><th>Tipo</th><th class="dir">Quantidade</th><th class="dir">Saldo após</th><th>Origem</th></tr></thead><tbody>
+      {% for mov in movimentacoes %}<tr><td>{{ mov.criado_em|date:"d/m/Y H:i" }}</td><td><span class="selo {% if mov.eh_saida %}red{% else %}green{% endif %}">{{ mov.get_tipo_display }}</span></td><td class="moeda">{% if mov.eh_saida %}−{% else %}+{% endif %} {{ mov.quantidade|qtd }}</td><td class="moeda">{{ mov.saldo_apos|qtd }}</td><td>{% if mov.pedido %}<a href="{% url 'pedidos:pedido_detalhe' mov.pedido_id %}">Pedido {{ mov.pedido.codigo }}</a>{% else %}{{ mov.observacao|default:"—" }}{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="5"><div class="vazio"><strong>Nenhuma movimentação</strong></div></td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  <section class="cartao"><div class="cartao-topo"><h2>Usado nos produtos</h2></div><ul class="lista-simples">{% for item in composicoes %}<li>{{ item.produto.nome }}<span class="num">{{ item.quantidade|qtd }} {{ objeto.unidade }}</span></li>{% empty %}<li>Nenhum produto.</li>{% endfor %}</ul></section>
+</div>
+{% endblock %}

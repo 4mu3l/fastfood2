@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load sabor %}
+{% block conteudo %}
+<form class="cartao filtros" method="get" style="margin-bottom:16px">
+  <div class="campo"><label for="inicio">Início</label><input class="input" id="inicio" type="date" name="inicio" value="{{ inicio|date:'Y-m-d' }}"></div>
+  <div class="campo"><label for="fim">Término</label><input class="input" id="fim" type="date" name="fim" value="{{ fim|date:'Y-m-d' }}"></div>
+  <div class="campo"><label for="mes">Mês das comissões</label><input class="input" id="mes" type="month" name="mes" value="{{ mes }}"></div>
+  <button class="botao primario" type="submit" style="align-self:flex-end">Aplicar</button>
+</form>
+<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
+  <div class="kpi destaque"><div class="kpi-rotulo">Faturamento</div><div class="kpi-valor">{{ resumo.total|brl }}</div></div>
+  <div class="kpi"><div class="kpi-rotulo">Pedidos válidos</div><div class="kpi-valor">{{ resumo.pedidos }}</div></div>
+  <div class="kpi"><div class="kpi-rotulo">Ticket médio</div><div class="kpi-valor">{{ resumo.ticket|brl }}</div></div>
+  <div class="kpi"><div class="kpi-rotulo">Comissões do mês</div><div class="kpi-valor">{{ total_comissoes|brl }}</div></div>
+</div>
+<div class="grade g-2">
+  <section class="cartao">
+    <div class="cartao-topo"><div><h2>Produtos mais vendidos</h2><p>{{ inicio|date:"d/m/Y" }} a {{ fim|date:"d/m/Y" }}</p></div></div>
+    <div class="tabela-area"><table>
+      <thead><tr><th>Item</th><th class="dir">Unidades</th><th class="dir">Receita</th></tr></thead>
+      <tbody>
+        {% for linha in ranking %}<tr><td class="forte">{{ linha.nome }}</td><td class="moeda">{{ linha.quantidade }}</td><td class="moeda">{{ linha.receita|brl }}</td></tr>
+        {% empty %}<tr><td colspan="3"><div class="vazio"><strong>Sem vendas no período</strong></div></td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+  <section class="cartao">
+    <div class="cartao-topo"><div><h2>Comissões por atendente</h2><p>Pedidos concluídos, sem taxa de entrega</p></div></div>
+    <div class="tabela-area"><table>
+      <thead><tr><th>Atendente</th><th class="dir">Pedidos</th><th class="dir">Base</th><th class="dir">%</th><th class="dir">Comissão</th></tr></thead>
+      <tbody>
+        {% for linha in comissoes %}<tr><td class="forte">{{ linha.funcionario.nome }}</td><td class="moeda">{{ linha.pedidos }}</td><td class="moeda">{{ linha.base|brl }}</td><td class="moeda">{{ linha.percentual }}</td><td class="moeda">{{ linha.comissao|brl }}</td></tr>
+        {% empty %}<tr><td colspan="5"><div class="vazio"><strong>Sem pedidos concluídos no mês</strong></div></td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+</div>
+<section class="cartao">
+  <div class="cartao-topo"><div><h2>Consumo estimado de ingredientes</h2><p>Composição dos itens vendidos comparada às baixas registradas no estoque</p></div></div>
+  <div class="tabela-area"><table>
+    <thead><tr><th>Ingrediente</th><th>Fornecedor</th><th class="dir">Consumo estimado</th><th class="dir">Baixado no estoque</th><th class="dir">Saldo atual</th></tr></thead>
+    <tbody>
+      {% for linha in consumo %}<tr><td class="forte">{{ linha.ingrediente.nome }}</td><td>{{ linha.ingrediente.fornecedor.nome }}</td><td class="moeda">{{ linha.estimado|qtd }} {{ linha.ingrediente.unidade }}</td><td class="moeda">{{ linha.baixado|qtd }} {{ linha.ingrediente.unidade }}</td><td class="moeda">{{ linha.ingrediente.quantidade_estoque|qtd }} {{ linha.ingrediente.unidade }}</td></tr>
+      {% empty %}<tr><td colspan="5"><div class="vazio"><strong>Sem consumo no período</strong></div></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

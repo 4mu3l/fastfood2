@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Cargos{% endblock %}
+{% block titulo_topo %}Cargos{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <p>Funções da equipe. O nome do cargo define o acesso ao sistema.</p>
+  <div class="direita"><a class="botao principal" href="{% url 'cargos_novo' %}"><i data-lucide="plus"></i>Cadastrar</a></div>
+</div>
+<div class="cartao tabela">
+  <table>
+    <tr><th>Cargo</th><th>Comissão</th><th></th></tr>
+    {% for item in object_list %}
+    <tr>
+      <td>{{ item.nome }}</td><td>{{ item.percentual_comissao }}%</td>
+      {% include "lanchonete/_acoes.html" with editar="cargos_editar" excluir="cargos_excluir" %}
+    </tr>
+    {% empty %}
+    <tr><td colspan="3" class="vazio">Nenhum registro.</td></tr>
+    {% endfor %}
+  </table>
+  {% include "lanchonete/_paginas.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Novo pedido{% endblock %}
+{% block titulo_topo %}Novo pedido{% endblock %}
+{% block conteudo %}
+<form method="post" id="form-pedido">
+  {% csrf_token %}
+  <div class="cartao">
+    <div class="cartao-titulo"><h2>Atendimento</h2></div>
+    <div class="cartao-corpo">{% include "lanchonete/_campos.html" %}</div>
+  </div>
+
+  <div class="cartao">
+    <div class="cartao-titulo"><h2>Itens</h2></div>
+    <div class="cartao-corpo">{% include "lanchonete/_lista.html" with formset=itens %}</div>
+  </div>
+
+  <div class="cartao">
+    <div class="cartao-titulo"><h2>Pagamento</h2><span class="direita">Pode dividir em mais de uma forma</span></div>
+    <div class="cartao-corpo">{% include "lanchonete/_lista.html" with formset=pagamentos %}</div>
+  </div>
+
+  <div class="cartao">
+    <div class="cartao-corpo cabecalho" style="margin:0">
+      <div>
+        <div>Total do pedido</div>
+        <div class="total-pedido" id="total">R$ 0,00</div>
+        <small id="falta-pagar"></small>
+      </div>
+      <div class="direita">
+        <a class="botao" href="{% url 'pedidos' %}">Cancelar</a>
+        <button class="botao principal" type="submit">Registrar pedido</button>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/pedido.js' %}"></script>{% endblock %}

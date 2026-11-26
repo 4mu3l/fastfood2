@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static %}
+{% block conteudo %}
+<div class="pagina-topo">
+  <p id="atualizado" aria-live="polite">Carregando pedidos…</p>
+  <div class="acoes"><button type="button" class="botao" id="atualizar"><i data-lucide="refresh-cw"></i>Atualizar</button></div>
+</div>
+<div class="quadro" id="quadro" data-url-quadro="{% url 'pedidos:api_quadro' %}" data-url-status="{% url 'pedidos:api_status' 0 %}">
+  {% for coluna in colunas %}
+  <section class="quadro-coluna" data-coluna="{{ coluna.status }}">
+    <header>{{ coluna.rotulo }}<span class="contagem">0</span></header>
+    <div class="quadro-cartoes"><div class="carregando"><span class="giro"></span></div></div>
+  </section>
+  {% endfor %}
+</div>
+<div class="modal-fundo" id="modal-cancelar" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-cancelar">
+    <div class="modal-topo"><div><h3 id="titulo-cancelar">Cancelar pedido <span data-codigo></span></h3><p>Pagamentos e cupom serão estornados. O histórico é mantido.</p></div><button type="button" class="icone-botao" data-fechar-modal aria-label="Fechar"><i data-lucide="x"></i></button></div>
+    <div class="modal-corpo"><div class="campo"><label for="motivo">Motivo *</label><textarea class="input" id="motivo" rows="3" maxlength="255"></textarea></div></div>
+    <div class="modal-rodape"><button type="button" class="botao" data-fechar-modal>Voltar</button><button type="button" class="botao perigo" data-confirmar>Cancelar pedido</button></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/acompanhamento.js' %}"></script>{% endblock %}

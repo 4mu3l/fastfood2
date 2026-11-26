@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% load static l10n sabor %}
+{% block conteudo %}
+<div id="pedido" data-url-status="{% url 'pedidos:api_status' objeto.pk %}">
+  <div class="pagina-topo">
+    <div>
+      <span class="selo {{ objeto.status|tom }}">{{ objeto.get_status_display }}</span>
+      <span class="selo {{ objeto.situacao_pagamento|tom }}">{{ objeto.situacao_pagamento }}</span>
+      <p style="margin-top:5px">{{ objeto.criado_em|date:"d/m/Y \à\s H:i" }} · {{ objeto.get_tipo_atendimento_display }} · {{ objeto.get_modalidade_display }}</p>
+    </div>
+    <div class="acoes">
+      <a class="botao" href="{{ url_lista }}"><i data-lucide="arrow-left"></i>Voltar</a>
+      {% for proximo in proximos_status %}
+      <button type="button" class="botao {% if proximo.valor == 'cancelado' %}perigo-leve{% else %}primario{% endif %}" data-status="{{ proximo.valor }}">{{ proximo.rotulo }}</button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="grade g-3-1">
+    <div class="coluna">
+      <section class="cartao">
+        <div class="cartao-topo"><h2>Itens do pedido</h2></div>
+        <div class="tabela-area"><table>
+          <thead><tr><th>Item</th><th class="dir">Qtd.</th><th class="dir">Unitário</th><th class="dir">Subtotal</th></tr></thead>
+          <tbody>
+            {% for item in itens %}
+            <tr>
+              <td><strong>{{ item.nome }}</strong>
+                {% if item.promocao %}<span class="item-extra">Promoção: {{ item.promocao.nome }}</span>{% endif %}
+                {% if item.combo %}<span class="item-extra">{% for parte in item.combo.itens.all %}{{ parte }}{% if not forloop.last %} + {% endif %}{% endfor %}</span>{% endif %}
+                {% for v in item.variacoes.all %}<span class="item-extra">{{ v.variacao.tipo.nome }}: {{ v.variacao.nome }}{% if v.ajuste_preco %} ({{ v.ajuste_preco|brl }}){% endif %}</span>{% endfor %}
+                {% for a in item.adicionais.all %}<span class="item-extra">+ {{ a.quantidade }}× {{ a.adicional.nome }} ({{ a.preco_unitario|brl }})</span>{% endfor %}
+                {% if item.observacao %}<span class="item-obs">{{ item.observacao }}</span>{% endif %}
+              </td>
+              <td class="moeda">{{ item.quantidade }}</td><td class="moeda">{{ item.preco_unitario|brl }}</td><td class="moeda">{{ item.subtotal|brl }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table></div>
+        <div class="totais">
+          <div><span>Subtotal</span><span>{{ objeto.subtotal|brl }}</span></div>
+          {% if objeto.utilizacao_cupom %}<div><span>Cupom {{ objeto.utilizacao_cupom.cupom.codigo }}{% if objeto.utilizacao_cupom.estornado_em %} (estornado){% endif %}</span><span>− {{ objeto.desconto|brl }}</span></div>{% endif %}
+          {% if entrega %}<div><span>Taxa de entrega</span><span>{{ objeto.taxa_entrega|brl }}</span></div>{% endif %}
+          <div class="final"><span>Total</span><span>{{ objeto.valor_total|brl }}</span></div>
+        </div>
+      </section>
+
+      <section class="cartao">
+        <div class="cartao-topo"><h2>Pagamentos</h2><span class="direita num">Pago {{ objeto.total_pago|brl }} de {{ objeto.valor_total|brl }}</span></div>
+        {% if pagamentos %}
+        <div class="tabela-area"><table>
+          <thead><tr><th>Forma</th><th>Registrado em</th><th>Por</th><th class="dir">Valor</th><th></th></tr></thead>
+          <tbody>{% for pagamento in pagamentos %}
+            <tr><td class="forte">{{ pagamento.get_forma_display }}</td><td>{{ pagamento.criado_em|date:"d/m/Y H:i" }}</td><td>{{ pagamento.registrado_por.username|default:"—" }}</td><td class="moeda">{{ pagamento.valor|brl }}</td>
+              <td class="acoes-linha">{% if pagamento.estornado_em %}<span class="selo">Estornado</span>{% elif pode_estornar %}<form method="post" action="{% url 'pagamentos:estornar' pagamento.pk %}">{% csrf_token %}<button class="botao mini perigo-leve" type="submit">Estornar</button></form>{% endif %}</td></tr>
+          {% endfor %}</tbody>
+        </table></div>
+        {% endif %}
+        {% if pode_pagar %}
+        <form class="cartao-corpo" id="form-pagamento" method="post" action="{% url 'pagamentos:registrar' objeto.pk %}" data-saldo="{{ objeto.saldo_a_pagar|unlocalize }}">
+          {% csrf_token %}
+          <div data-linhas>
+            <div class="linha-pagamento" style="grid-template-columns:1fr 130px 30px">
+              <select class="input select" name="forma" aria-label="Forma de pagamento">{% for valor, rotulo in formas_pagamento %}<option value="{{ valor }}">{{ rotulo }}</option>{% endfor %}</select>
+              <input class="input" type="number" name="valor" min="0.01" step="0.01" value="{{ objeto.saldo_a_pagar|unlocalize }}" aria-label="Valor" required>
+              <button type="button" class="icone-botao perigo" data-remover-pagamento aria-label="Remover forma"><i data-lucide="x"></i></button>
+            </div>
+          </div>
+          <div class="pagina-topo" style="margin:8px 0 0;align-items:center">
+            <span data-restante></span>
+            <div class="acoes">
+              <button type="button" class="botao mini" data-adicionar-pagamento><i data-lucide="plus"></i>Outra forma</button>
+              <button type="submit" class="botao mini primario">Registrar pagamento</button>
+            </div>
+          </div>
+        </form>
+        {% elif not pagamentos %}<div class="vazio"><strong>Nenhum pagamento registrado</strong></div>{% endif %}
+      </section>
+
+      {% if movimentos_estoque %}
+      <section class="cartao">
+        <div class="cartao-topo"><div><h2>Baixa de estoque</h2><p>Realizada uma única vez, ao iniciar o preparo</p></div></div>
+        <ul class="lista-simples">{% for mov in movimentos_estoque %}<li>{{ mov.ingrediente.nome }}<span class="num">− {{ mov.quantidade|qtd }} {{ mov.ingrediente.unidade }}</span></li>{% endfor %}</ul>
+      </section>
+      {% endif %}
+    </div>
+
+    <div class="coluna">
+      <section class="cartao"><div class="cartao-topo"><h2>Dados do pedido</h2></div><div class="cartao-corpo"><dl class="dados">
+        <div><dt>Cliente</dt><dd>{% if objeto.cliente %}{% if perms.clientes.view_cliente %}<a href="{% url 'clientes:cliente_detalhe' objeto.cliente_id %}">{{ objeto.cliente.nome }}</a>{% else %}{{ objeto.cliente.nome }}{% endif %}{% else %}Não identificado{% endif %}</dd></div>
+        <div><dt>Atendente</dt><dd>{{ objeto.atendente.nome }}</dd></div>
+        {% if objeto.mesa %}<div><dt>Mesa</dt><dd>{{ objeto.mesa.numero }}</dd></div>{% endif %}
+        {% if objeto.observacoes %}<div style="grid-column:1/-1"><dt>Observações</dt><dd>{{ objeto.observacoes }}</dd></div>{% endif %}
+      </dl></div></section>
+
+      {% if entrega %}
+      <section class="cartao">
+        <div class="cartao-topo"><h2>Entrega</h2><span class="selo {{ entrega.status|tom }} direita">{{ entrega.get_status_display }}</span></div>
+        <div class="cartao-corpo">
+          <dl class="dados">
+            <div style="grid-column:1/-1"><dt>Endereço</dt><dd>{{ entrega.endereco }}</dd></div>
+            <div><dt>Distância</dt><dd>{% if entrega.distancia_km is not None %}{{ entrega.distancia_km }} km{% else %}—{% endif %}</dd></div>
+            <div><dt>Taxa</dt><dd>{{ entrega.taxa|brl }}</dd></div>
+            <div style="grid-column:1/-1"><dt>Entregador responsável</dt><dd>{{ entrega.entregador|default:"Não definido" }}</dd></div>
+          </dl>
+          {% if pode_atribuir %}
+          <form method="post" action="{% url 'entregas:atribuir' entrega.pk %}" class="linha-input" style="margin-top:12px">
+            {% csrf_token %}<input type="hidden" name="voltar" value="{{ request.path }}">
+            <select class="input select" name="entregador" required aria-label="Entregador"><option value="">Selecione</option>{% for pessoa in entregadores %}<option value="{{ pessoa.pk }}" {% if pessoa.pk == entrega.entregador_id %}selected{% endif %}>{{ pessoa }}</option>{% endfor %}</select>
+            <button class="botao" type="submit">Definir</button>
+          </form>
+          {% endif %}
+        </div>
+      </section>
+      {% endif %}
+
+      <section class="cartao"><div class="cartao-topo"><div><h2>Histórico de status</h2><p>Registros permanentes</p></div></div>
+        <ol class="linha-tempo">{% for registro in historico %}<li><strong>{{ registro.get_status_novo_display }}</strong><small>{{ registro.data_hora|date:"d/m/Y H:i:s" }} · {{ registro.usuario.username|default:"Sistema" }}</small>{% if registro.observacao %}<small>{{ registro.observacao }}</small>{% endif %}</li>{% endfor %}</ol>
+      </section>
+
+      {% if avaliacao %}
+      <section class="cartao"><div class="cartao-topo"><h2>Avaliação</h2><span class="direita" aria-label="Nota {{ avaliacao.nota }} de 5" style="color:var(--destaque-forte)">{{ avaliacao.nota|estrelas }}</span></div><div class="cartao-corpo"><p>{{ avaliacao.comentario|default:"Sem comentário." }}</p><small>{{ avaliacao.criado_em|date:"d/m/Y H:i" }}</small></div></section>
+      {% elif pode_avaliar %}
+      <section class="cartao"><div class="cartao-topo"><div><h2>Avaliar pedido</h2><p>Opcional</p></div></div>
+        <form class="cartao-corpo" method="post" action="{% url 'pedidos:avaliar' objeto.pk %}">{% csrf_token %}
+          <div class="opcoes-seg" style="margin-bottom:10px" role="radiogroup" aria-label="Nota">{% for n in "12345" %}<label><input type="radio" name="nota" value="{{ n }}" required><span>{{ n }} ★</span></label>{% endfor %}</div>
+          <textarea class="input" name="comentario" rows="2" placeholder="Comentário do cliente" aria-label="Comentário"></textarea>
+          <button class="botao primario" type="submit" style="margin-top:10px">Salvar avaliação</button>
+        </form>
+      </section>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="modal-fundo" id="modal-cancelar" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-cancelar">
+    <div class="modal-topo"><div><h3 id="titulo-cancelar">Cancelar pedido {{ objeto.codigo }}</h3><p>Pagamentos e cupom serão estornados. O histórico é mantido.</p></div><button type="button" class="icone-botao" data-fechar-modal aria-label="Fechar"><i data-lucide="x"></i></button></div>
+    <div class="modal-corpo"><div class="campo"><label for="motivo">Motivo *</label><textarea class="input" id="motivo" rows="3" maxlength="255"></textarea></div></div>
+    <div class="modal-rodape"><button type="button" class="botao" data-fechar-modal>Voltar</button><button type="button" class="botao perigo" data-confirmar>Cancelar pedido</button></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/pedido-detalhe.js' %}"></script>{% endblock %}

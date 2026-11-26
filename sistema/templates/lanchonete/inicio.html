@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Início{% endblock %}
+{% block titulo_topo %}Início{% endblock %}
+{% block conteudo %}
+<div class="indicadores">
+  <div class="indicador escuro"><span>Faturamento de hoje</span><strong>R$ {{ faturamento_hoje }}</strong></div>
+  <div class="indicador"><span>Pedidos de hoje</span><strong>{{ pedidos_hoje }}</strong></div>
+  <div class="indicador"><span>Em andamento</span><strong>{{ em_andamento }}</strong></div>
+  <div class="indicador"><span>Produtos cadastrados</span><strong>{{ total_produtos }}</strong></div>
+</div>
+
+<p id="aviso-graficos" class="mensagem error" hidden>Não foi possível carregar os gráficos.</p>
+<div class="grade">
+  <div class="cartao">
+    <div class="cartao-titulo"><h2>Vendas dos últimos 7 dias</h2></div>
+    <div class="grafico"><canvas id="grafico-vendas"></canvas></div>
+  </div>
+  <div class="cartao">
+    <div class="cartao-titulo"><h2>Produtos mais vendidos (7 dias)</h2></div>
+    <div class="grafico"><canvas id="grafico-produtos"></canvas></div>
+  </div>
+  <div class="cartao">
+    <div class="cartao-titulo"><h2>Pedidos por status</h2></div>
+    <div class="grafico"><canvas id="grafico-status"></canvas></div>
+  </div>
+  <div class="cartao tabela">
+    <div class="cartao-titulo"><h2>Ingredientes com estoque baixo</h2></div>
+    <table>
+      {% for ingrediente in estoque_baixo %}
+      <tr><td>{{ ingrediente.nome }}</td><td class="numero"><span class="selo alerta">{{ ingrediente.quantidade_estoque }} {{ ingrediente.unidade }}</span></td></tr>
+      {% empty %}
+      <tr><td class="vazio">Nenhum ingrediente abaixo do mínimo.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+
+<div class="cartao tabela">
+  <div class="cartao-titulo"><h2>Últimos pedidos</h2><a class="botao pequeno direita" href="{% url 'pedidos' %}">Ver todos</a></div>
+  <table>
+    <tr><th>Pedido</th><th>Data</th><th>Cliente / mesa</th><th>Modalidade</th><th class="numero">Total</th><th>Status</th></tr>
+    {% for pedido in ultimos_pedidos %}
+    <tr>
+      <td><a href="{% url 'pedido_detalhe' pedido.pk %}"><strong>#{{ pedido.id }}</strong></a></td>
+      <td>{{ pedido.criado_em|date:"d/m H:i" }}</td>
+      <td>{{ pedido.cliente|default:pedido.mesa|default:"Balcão" }}</td>
+      <td>{{ pedido.get_modalidade_display }}</td>
+      <td class="numero">R$ {{ pedido.total }}</td>
+      <td><span class="selo {{ pedido.status }}">{{ pedido.get_status_display }}</span></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" class="vazio">Nenhum pedido registrado.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+<script src="{% static 'js/inicio.js' %}"></script>
+{% endblock %}

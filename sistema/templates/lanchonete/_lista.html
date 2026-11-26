@@ -1,0 +1,27 @@
+{% comment %}
+Lista interna de um formulário (formset): várias linhas do mesmo tipo,
+como os ingredientes de um produto ou os itens de um pedido.
+{% endcomment %}
+{{ formset.management_form }}
+{{ formset.non_form_errors }}
+<div id="linhas-{{ formset.prefix }}">
+  {% for form in formset %}
+  <div class="linha-lista">
+    {% for campo in form.hidden_fields %}{{ campo }}{% endfor %}
+    {% for campo in form.visible_fields %}
+    <div class="campo"><label for="{{ campo.id_for_label }}">{{ campo.label }}</label>{{ campo }}{{ campo.errors }}</div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+<template id="modelo-{{ formset.prefix }}">
+  <div class="linha-lista">
+    {% for campo in formset.empty_form.hidden_fields %}{{ campo }}{% endfor %}
+    {% for campo in formset.empty_form.visible_fields %}
+    <div class="campo"><label for="{{ campo.id_for_label }}">{{ campo.label }}</label>{{ campo }}</div>
+    {% endfor %}
+  </div>
+</template>
+<p style="margin-top:10px">
+  <button type="button" class="botao pequeno" data-adicionar="{{ formset.prefix }}"><i data-lucide="plus"></i>Adicionar linha</button>
+</p>

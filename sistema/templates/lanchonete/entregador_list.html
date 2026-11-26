@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Entregadores{% endblock %}
+{% block titulo_topo %}Entregadores{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <p>Funcionários que fazem as entregas.</p>
+  <div class="direita"><a class="botao principal" href="{% url 'entregadores_novo' %}"><i data-lucide="plus"></i>Cadastrar</a></div>
+</div>
+<div class="cartao tabela">
+  <table>
+    <tr><th>Entregador</th><th>Veículo</th><th>Placa</th><th></th></tr>
+    {% for item in object_list %}
+    <tr>
+      <td>{{ item.funcionario }}</td><td>{{ item.get_veiculo_display }}</td><td>{{ item.placa|default:'-' }}</td>
+      {% include "lanchonete/_acoes.html" with editar="entregadores_editar" excluir="entregadores_excluir" %}
+    </tr>
+    {% empty %}
+    <tr><td colspan="4" class="vazio">Nenhum registro.</td></tr>
+    {% endfor %}
+  </table>
+  {% include "lanchonete/_paginas.html" %}
+</div>
+{% endblock %}

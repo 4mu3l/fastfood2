@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load sabor %}
+{% block conteudo %}
+<div class="pagina-topo"><p>Cliente desde {{ objeto.criado_em|date:"d/m/Y" }}</p><div class="acoes">{% include "crud/_acoes_detalhe.html" %}</div></div>
+<div class="grade g-3-1">
+  <section class="cartao">
+    <div class="cartao-topo"><div><h2>Histórico de pedidos</h2><p>{{ pedidos|length }} registros</p></div></div>
+    <div class="tabela-area"><table>
+      <thead><tr><th>Pedido</th><th>Data e hora</th><th>Atendimento</th><th>Modalidade</th><th>Atendente</th><th class="dir">Total</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for pedido in pedidos %}
+        <tr><td class="forte"><a href="{% url 'pedidos:pedido_detalhe' pedido.pk %}">{{ pedido.codigo }}</a></td><td>{{ pedido.criado_em|date:"d/m/Y H:i" }}</td><td>{{ pedido.get_tipo_atendimento_display }}</td><td>{{ pedido.get_modalidade_display }}</td><td>{{ pedido.atendente.nome }}</td><td class="moeda">{{ pedido.valor_total|brl }}</td><td><span class="selo {{ pedido.status|tom }}">{{ pedido.get_status_display }}</span></td></tr>
+        {% empty %}<tr><td colspan="7"><div class="vazio"><strong>Nenhum pedido registrado</strong></div></td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+  <div class="coluna">
+    <section class="cartao"><div class="cartao-topo"><h2>Contato</h2></div><div class="cartao-corpo"><dl class="dados"><div><dt>Telefone</dt><dd>{{ objeto.telefone }}</dd></div><div><dt>E-mail</dt><dd>{{ objeto.email|default:"—" }}</dd></div></dl></div></section>
+    <section class="cartao"><div class="cartao-topo"><h2>Endereços</h2></div>
+      <ul class="lista-simples">{% for endereco in enderecos %}<li><span>{{ endereco }}<small>{{ endereco.apelido|default:"Endereço" }} · CEP {{ endereco.cep }}</small></span>{% if endereco.principal %}<span class="selo amber">Principal</span>{% endif %}</li>{% empty %}<li>Nenhum endereço cadastrado.</li>{% endfor %}</ul>
+    </section>
+    <section class="cartao"><div class="cartao-topo"><h2>Cupons utilizados</h2></div>
+      <ul class="lista-simples">{% for uso in cupons %}<li><span><strong>{{ uso.cupom.codigo }}</strong><small>Pedido {{ uso.pedido.codigo }}{% if uso.estornado_em %} · estornado{% endif %}</small></span><span class="num">{{ uso.valor_desconto|brl }}</span></li>{% empty %}<li>Nenhum cupom utilizado.</li>{% endfor %}</ul>
+    </section>
+  </div>
+</div>
+{% endblock %}

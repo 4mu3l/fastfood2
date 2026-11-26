@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar{% endblock %}
+{% block pagina %}
+<div class="login">
+  <div class="login-marca">
+    <h1>Do pedido à entrega,<br><span>tudo no mesmo lugar.</span></h1>
+    <p>Sistema de gestão da Lanchonete Sabor &amp; Cia.</p>
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    <h2>Entrar</h2>
+    {% if form.errors %}<div class="mensagem error">Usuário ou senha incorretos.</div>{% endif %}
+    <div class="campo"><label for="id_username">Usuário</label>{{ form.username }}</div>
+    <div class="campo"><label for="id_password">Senha</label>{{ form.password }}</div>
+    <button class="botao principal" type="submit">Entrar</button>
+  </form>
+</div>
+{% endblock %}

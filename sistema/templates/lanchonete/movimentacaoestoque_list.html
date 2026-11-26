@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Movimentações de estoque{% endblock %}
+{% block titulo_topo %}Movimentações de estoque{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <p>Histórico de entradas e saídas. As saídas dos pedidos são registradas sozinhas.</p>
+  <div class="direita"><a class="botao principal" href="{% url 'movimentacoes_novo' %}"><i data-lucide="plus"></i>Cadastrar</a></div>
+</div>
+<div class="cartao tabela">
+  <table>
+    <tr><th>Data</th><th>Ingrediente</th><th>Tipo</th><th>Quantidade</th><th>Observação</th></tr>
+    {% for item in object_list %}
+    <tr>
+      <td>{{ item.data|date:'d/m/Y H:i' }}</td><td>{{ item.ingrediente }}</td><td>{{ item.get_tipo_display }}</td><td>{{ item.quantidade }}</td><td>{{ item.observacao|default:'-' }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="vazio">Nenhum registro.</td></tr>
+    {% endfor %}
+  </table>
+  {% include "lanchonete/_paginas.html" %}
+</div>
+{% endblock %}

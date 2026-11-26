@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load sabor %}
+{% block conteudo %}
+<div class="pagina-topo"><p>{{ objeto.categoria.nome }} · {{ objeto.descricao|default:"Sem descrição" }}</p><div class="acoes">{% include "crud/_acoes_detalhe.html" %}</div></div>
+<div class="grade g-3-1">
+  <div class="coluna">
+    <section class="cartao"><div class="cartao-topo"><div><h2>Composição</h2><p>Ingredientes consumidos em cada unidade vendida</p></div></div>
+      <div class="tabela-area"><table><thead><tr><th>Ingrediente</th><th class="dir">Quantidade</th><th class="dir">Em estoque</th></tr></thead><tbody>
+        {% for linha in composicao %}<tr><td class="forte">{{ linha.ingrediente.nome }}</td><td class="moeda">{{ linha.quantidade|qtd }} {{ linha.ingrediente.unidade }}</td><td class="moeda">{{ linha.ingrediente.quantidade_estoque|qtd }} {{ linha.ingrediente.unidade }}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </section>
+    <section class="cartao"><div class="cartao-topo"><h2>Variações</h2></div>
+      <div class="tabela-area"><table><thead><tr><th>Tipo</th><th>Opção</th><th class="dir">Alteração</th><th>Ativa</th></tr></thead><tbody>
+        {% for variacao in variacoes %}<tr><td>{{ variacao.tipo.nome }}</td><td class="forte">{{ variacao.nome }}</td><td class="moeda">{{ variacao.ajuste_preco|brl }}</td><td>{% if variacao.ativa %}<span class="selo green">Sim</span>{% else %}<span class="selo">Não</span>{% endif %}</td></tr>
+        {% empty %}<tr><td colspan="4"><div class="vazio"><strong>Sem variações</strong></div></td></tr>{% endfor %}
+      </tbody></table></div>
+    </section>
+  </div>
+  <div class="coluna">
+    <section class="cartao">
+      {% if objeto.imagem %}<img src="{{ objeto.imagem.url }}" alt="{{ objeto.nome }}" style="width:100%;height:190px;object-fit:cover;border-radius:12px 12px 0 0">{% endif %}
+      <div class="cartao-corpo"><dl class="dados">
+        <div><dt>Preço-base</dt><dd>{{ objeto.preco_base|brl }}</dd></div>
+        <div><dt>Situação</dt><dd>{% if objeto.disponivel %}<span class="selo green">Disponível</span>{% else %}<span class="selo red">Indisponível</span>{% endif %}</dd></div>
+        {% if promocao_vigente %}<div><dt>Preço em promoção</dt><dd>{{ promocao_vigente.0|brl }}</dd></div><div><dt>Promoção</dt><dd>{{ promocao_vigente.1.nome }}</dd></div>{% endif %}
+      </dl></div>
+    </section>
+    <section class="cartao"><div class="cartao-topo"><h2>Adicionais aceitos</h2></div><ul class="lista-simples">{% for adicional in adicionais_produto %}<li>{{ adicional.nome }}<span class="num">{{ adicional.preco|brl }}</span></li>{% empty %}<li>Nenhum adicional.</li>{% endfor %}</ul></section>
+    <section class="cartao"><div class="cartao-topo"><h2>Participa dos combos</h2></div><ul class="lista-simples">{% for combo in combos %}<li>{{ combo.nome }}<span class="num">{{ combo.preco_promocional|brl }}</span></li>{% empty %}<li>Nenhum combo.</li>{% endfor %}</ul></section>
+  </div>
+</div>
+{% endblock %}

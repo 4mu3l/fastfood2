@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+staticfiles/
+media/*
+!media/.gitkeep
+.coverage
+.idea/
+.vscode/

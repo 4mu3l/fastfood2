@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Clientes{% endblock %}
+{% block titulo_topo %}Clientes{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <form method="get"><input class="entrada" name="busca" value="{{ request.GET.busca }}" placeholder="Buscar pelo nome"></form>
+  <div class="direita"><a class="botao principal" href="{% url 'clientes_novo' %}"><i data-lucide="plus"></i>Cadastrar</a></div>
+</div>
+<div class="cartao tabela">
+  <table>
+    <tr><th>Nome</th><th>Telefone</th><th>Endereço</th><th></th></tr>
+    {% for item in object_list %}
+    <tr>
+      <td><a href="{% url 'cliente_detalhe' item.pk %}"><strong>{{ item.nome }}</strong></a></td>
+      <td>{{ item.telefone }}</td>
+      <td>{{ item.endereco_set.first|default:"-" }}</td>
+      {% include "lanchonete/_acoes.html" with editar="clientes_editar" excluir="clientes_excluir" %}
+    </tr>
+    {% empty %}
+    <tr><td colspan="4" class="vazio">Nenhum cliente encontrado.</td></tr>
+    {% endfor %}
+  </table>
+  {% include "lanchonete/_paginas.html" %}
+</div>
+{% endblock %}

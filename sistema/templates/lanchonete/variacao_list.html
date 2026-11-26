@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Variações{% endblock %}
+{% block titulo_topo %}Variações{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <p>Opções que mudam o preço do produto.</p>
+  <div class="direita"><a class="botao principal" href="{% url 'variacoes_novo' %}"><i data-lucide="plus"></i>Cadastrar</a></div>
+</div>
+<div class="cartao tabela">
+  <table>
+    <tr><th>Produto</th><th>Tipo</th><th>Opção</th><th>Acréscimo</th><th></th></tr>
+    {% for item in object_list %}
+    <tr>
+      <td>{{ item.produto }}</td><td>{{ item.tipo }}</td><td>{{ item.nome }}</td><td>R$ {{ item.acrescimo }}</td>
+      {% include "lanchonete/_acoes.html" with editar="variacoes_editar" excluir="variacoes_excluir" %}
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="vazio">Nenhum registro.</td></tr>
+    {% endfor %}
+  </table>
+  {% include "lanchonete/_paginas.html" %}
+</div>
+{% endblock %}

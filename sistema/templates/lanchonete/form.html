@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% comment %} Formulário usado por todos os cadastros (criar e editar). {% endcomment %}
+{% block titulo %}{% if object %}Editar{% else %}Cadastrar{% endif %} {{ nome }}{% endblock %}
+{% block titulo_topo %}{% if object %}Editar{% else %}Cadastrar{% endif %} {{ nome }}{% endblock %}
+{% block conteudo %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div class="cartao">
+    <div class="cartao-titulo"><h2>Dados</h2></div>
+    <div class="cartao-corpo">{% include "lanchonete/_campos.html" %}</div>
+  </div>
+  {% if formset %}
+  <div class="cartao">
+    <div class="cartao-titulo"><h2>{{ titulo_lista }}</h2></div>
+    <div class="cartao-corpo">{% include "lanchonete/_lista.html" %}</div>
+  </div>
+  {% endif %}
+  <div class="rodape-form">
+    <a class="botao" href="{{ voltar }}">Cancelar</a>
+    <button class="botao principal" type="submit">Salvar</button>
+  </div>
+</form>
+{% endblock %}

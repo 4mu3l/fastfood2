@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}Acompanhamento{% endblock %}
+{% block titulo_topo %}Acompanhamento{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <p>Pedidos em andamento. Use os botões para avançar o status.</p>
+  <div class="direita"><a class="botao" href="{% url 'acompanhamento' %}"><i data-lucide="refresh-cw"></i>Atualizar</a></div>
+</div>
+<div class="quadro">
+  {% for coluna in colunas %}
+  <div class="coluna">
+    <h2>{{ coluna.nome }} ({{ coluna.pedidos|length }})</h2>
+    {% for cartao in coluna.pedidos %}
+    {% with pedido=cartao.pedido %}
+    <div class="cartao-pedido">
+      <a href="{% url 'pedido_detalhe' pedido.pk %}"><strong>#{{ pedido.id }}</strong></a>
+      · {{ pedido.mesa|default:pedido.cliente|default:"Balcão" }}
+      <ul>
+        {% for item in pedido.itempedido_set.all %}
+        <li>{{ item.quantidade }}× {{ item.nome }}{% if item.observacao %} <em>({{ item.observacao }})</em>{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% for valor, nome in cartao.botoes %}
+      <form method="post" action="{% url 'mudar_status' pedido.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="status" value="{{ valor }}">
+        <button class="botao pequeno {% if valor == 'cancelado' %}perigo{% else %}principal{% endif %}" type="submit">{% if valor == "cancelado" %}Cancelar{% else %}{{ nome }}{% endif %}</button>
+      </form>
+      {% endfor %}
+    </div>
+    {% endwith %}
+    {% empty %}
+    <p class="vazio">Nenhum pedido.</p>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

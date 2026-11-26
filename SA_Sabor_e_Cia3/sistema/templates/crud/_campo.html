@@ -1,0 +1,19 @@
+{% if campo.field.widget.input_type == "checkbox" and not campo.field.choices %}
+<div class="campo campo-check">
+  {{ campo }}<label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+  {{ campo.errors }}
+</div>
+{% elif campo.field.widget.input_type == "checkbox" %}
+<div class="campo largo opcoes-multiplas">
+  <span class="rotulo">{{ campo.label }}</span>
+  {{ campo }}
+  {{ campo.errors }}
+</div>
+{% else %}
+<div class="campo{% if campo.errors %} erro{% endif %}{% if campo.field.widget.attrs.rows %} largo{% endif %}">
+  <label for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %} *{% endif %}</label>
+  {{ campo }}
+  {% if campo.help_text %}<p class="ajuda">{{ campo.help_text }}</p>{% endif %}
+  {{ campo.errors }}
+</div>
+{% endif %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Taxas de entrega{% endblock %}
+{% block titulo_topo %}Taxas de entrega{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <p>Valor da entrega de acordo com a distância.</p>
+  <div class="direita"><a class="botao principal" href="{% url 'taxas_novo' %}"><i data-lucide="plus"></i>Cadastrar</a></div>
+</div>
+<div class="cartao tabela">
+  <table>
+    <tr><th>Até (km)</th><th>Taxa</th><th></th></tr>
+    {% for item in object_list %}
+    <tr>
+      <td>{{ item.distancia_maxima_km }}</td><td>R$ {{ item.valor }}</td>
+      {% include "lanchonete/_acoes.html" with editar="taxas_editar" excluir="taxas_excluir" %}
+    </tr>
+    {% empty %}
+    <tr><td colspan="3" class="vazio">Nenhum registro.</td></tr>
+    {% endfor %}
+  </table>
+  {% include "lanchonete/_paginas.html" %}
+</div>
+{% endblock %}

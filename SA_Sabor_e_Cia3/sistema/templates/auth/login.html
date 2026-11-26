@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar{% endblock %}
+{% block corpo %}
+<div class="login">
+  <section class="login-marca">
+    <div class="marca">
+      <span class="marca-icone"><i data-lucide="utensils"></i></span>
+      <span><strong>Sabor &amp; Cia</strong><small>Gestão</small></span>
+    </div>
+    <div>
+      <h1>Do pedido à entrega, <em>tudo no mesmo lugar.</em></h1>
+      <p>Comandas, cozinha, estoque e caixa conectados em um único sistema.</p>
+    </div>
+  </section>
+  <main class="login-form">
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <h2>Entrar</h2>
+      <p class="sub">Use o acesso fornecido pela gerência.</p>
+      {% if form.non_field_errors %}
+      <div class="alerta-form" role="alert"><i data-lucide="circle-alert"></i>{{ form.non_field_errors }}</div>
+      {% endif %}
+      <div class="campo"><label for="{{ form.username.id_for_label }}">Usuário</label>{{ form.username }}</div>
+      <div class="campo"><label for="{{ form.password.id_for_label }}">Senha</label>{{ form.password }}</div>
+      <button class="botao primario grande" type="submit" data-enviando="Entrando…">Entrar</button>
+    </form>
+  </main>
+</div>
+{% endblock %}

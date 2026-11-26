@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load sabor %}
+{% block conteudo %}
+<div class="pagina-topo"><p>{{ objeto.data_inicio|date:"d/m/Y H:i" }} a {{ objeto.data_fim|date:"d/m/Y H:i" }} · <span class="selo {{ objeto.situacao|tom }}">{{ objeto.situacao }}</span></p>
+  <div class="acoes">
+    {% if pode_encerrar %}<form method="post" action="{% url 'promocoes:promocao_encerrar' objeto.pk %}">{% csrf_token %}<button class="botao" type="submit"><i data-lucide="circle-stop"></i>Encerrar agora</button></form>{% endif %}
+    {% include "crud/_acoes_detalhe.html" %}
+  </div>
+</div>
+<div class="grade g-3-1">
+  <section class="cartao"><div class="cartao-topo"><h2>Produtos participantes</h2></div>
+    <div class="tabela-area"><table><thead><tr><th>Produto</th><th class="dir">Preço-base</th><th class="dir">Condição</th><th class="dir">Preço na promoção</th></tr></thead><tbody>
+      {% for item in itens %}<tr><td class="forte">{{ item.produto.nome }}</td><td class="moeda">{{ item.produto.preco_base|brl }}</td><td class="moeda">{% if item.percentual_desconto %}{{ item.percentual_desconto }}% de desconto{% else %}Preço fixo{% endif %}</td><td class="moeda">{{ item.preco_aplicado|brl }}</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  <section class="cartao"><div class="cartao-topo"><h2>Resultado</h2></div><div class="cartao-corpo"><dl class="dados"><div><dt>Itens vendidos com a promoção</dt><dd>{{ vendidos }}</dd></div><div><dt>Descrição</dt><dd>{{ objeto.descricao|default:"—" }}</dd></div></dl></div></section>
+</div>
+{% endblock %}

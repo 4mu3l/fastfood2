@@ -1,0 +1,13 @@
+<div class="formset-linha">
+  {% for oculto in form.hidden_fields %}{{ oculto }}{% endfor %}
+  <span hidden>{{ form.DELETE }}</span>
+  <div style="flex:1;min-width:0">
+    {% if form.non_field_errors %}<div class="erro-texto">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="campos">
+      {% for campo in form.visible_fields %}
+      {% if campo.name != "DELETE" %}{% include "crud/_campo.html" %}{% endif %}
+      {% endfor %}
+    </div>
+  </div>
+  <button type="button" class="icone-botao perigo" data-remover aria-label="Remover linha"><i data-lucide="trash-2"></i></button>
+</div>

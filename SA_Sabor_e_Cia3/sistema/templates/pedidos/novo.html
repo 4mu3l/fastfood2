@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load static %}
+{% block conteudo %}
+<div class="pedido-layout" id="novo-pedido"
+  data-url-catalogo="{% url 'pedidos:api_catalogo' %}" data-url-calcular="{% url 'pedidos:api_calcular' %}"
+  data-url-criar="{% url 'pedidos:api_criar' %}" data-url-clientes="{% url 'clientes:api_buscar' %}"
+  data-url-cliente-rapido="{% url 'clientes:api_cadastro_rapido' %}" data-url-taxa="{% url 'entregas:api_taxa' %}">
+  <div class="coluna">
+    <section class="cartao">
+      <div class="cartao-topo"><h2>Atendimento</h2></div>
+      <div class="cartao-corpo">
+        <div class="campos">
+          <div class="campo"><span class="rotulo">Tipo de atendimento</span><div class="opcoes-seg">
+            {% for valor, rotulo in tipos %}<label><input type="radio" name="tipo_atendimento" value="{{ valor }}" {% if forloop.first %}checked{% endif %}><span>{{ rotulo }}</span></label>{% endfor %}
+          </div></div>
+          <div class="campo"><span class="rotulo">Modalidade</span><div class="opcoes-seg">
+            {% for valor, rotulo in modalidades %}<label><input type="radio" name="modalidade" value="{{ valor }}" {% if forloop.first %}checked{% endif %}><span>{{ rotulo }}</span></label>{% endfor %}
+          </div></div>
+        </div>
+        <div class="campos" style="margin-top:14px">
+          <div class="campo"><label for="atendente">Atendente responsável *</label>
+            <select class="input select" id="atendente"><option value="">Selecione</option>{% for pessoa in atendentes %}<option value="{{ pessoa.pk }}" {% if pessoa.pk == atendente_padrao %}selected{% endif %}>{{ pessoa.nome }}</option>{% endfor %}</select></div>
+          <div class="campo" id="bloco-mesa"><label for="mesa">Mesa *</label>
+            <select class="input select" id="mesa"><option value="">Selecione</option>{% for mesa in mesas %}<option value="{{ mesa.pk }}">Mesa {{ mesa.numero }} ({{ mesa.capacidade }} lugares)</option>{% endfor %}</select></div>
+          <div class="campo">
+            <label for="cliente-busca">Cliente <span id="cliente-obrigatorio" hidden>*</span></label>
+            <div id="cliente-busca-area" class="linha-input">
+              <div class="posicao" style="flex:1"><input class="input" id="cliente-busca" type="search" placeholder="Nome ou telefone" autocomplete="off"><div class="resultados" id="cliente-resultados" hidden></div></div>
+              {% if perms.clientes.add_cliente %}<button type="button" class="botao" data-abrir-modal="modal-cliente" aria-label="Cadastrar cliente" title="Cadastrar cliente"><i data-lucide="user-plus"></i></button>{% endif %}
+            </div>
+            <div class="cliente-escolhido" id="cliente-escolhido" hidden><span id="cliente-nome"></span><button type="button" class="icone-botao" id="cliente-trocar" aria-label="Trocar cliente"><i data-lucide="x"></i></button></div>
+          </div>
+          <div class="campo"><label for="observacoes">Observações do pedido</label><input class="input" id="observacoes" maxlength="255"></div>
+        </div>
+        <div id="bloco-entrega" hidden style="margin-top:14px;padding-top:14px;border-top:1px solid var(--linha)">
+          <div class="campos">
+            <div class="campo"><label for="endereco">Endereço de entrega *</label><select class="input select" id="endereco"></select><p class="erro-texto" id="sem-endereco" hidden>Este cliente não tem endereço. Cadastre um na ficha do cliente.</p></div>
+            <div class="campo"><label for="distancia">Distância (km)</label><input class="input" id="distancia" type="number" min="0" step="0.1"></div>
+            <div class="campo"><label for="taxa">Taxa de entrega (R$) *</label><input class="input" id="taxa" type="number" min="0" step="0.01"></div>
+            <div class="campo"><label for="entregador">Entregador</label><select class="input select" id="entregador"><option value="">Definir antes da saída</option>{% for pessoa in entregadores %}<option value="{{ pessoa.pk }}">{{ pessoa }}</option>{% endfor %}</select></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cartao">
+      <div class="cartao-topo"><h2>Cardápio</h2><div class="busca direita" style="flex:0 1 260px"><i data-lucide="search"></i><input class="input" id="busca-produto" type="search" placeholder="Buscar item" aria-label="Buscar item"></div></div>
+      <div class="abas" id="abas"></div>
+      <div class="catalogo" id="catalogo"><div class="carregando"><span class="giro"></span>Carregando cardápio…</div></div>
+    </section>
+  </div>
+
+  <aside class="cartao comanda" aria-label="Comanda">
+    <div class="cartao-topo"><h2>Comanda</h2><span class="selo amber direita"><span id="comanda-contagem">0</span>&nbsp;itens</span></div>
+    <div class="comanda-corpo">
+      <div class="vazio" id="comanda-vazia"><i data-lucide="shopping-basket"></i><strong>Nenhum item</strong><span>Escolha no cardápio.</span></div>
+      <div id="comanda-itens"></div>
+    </div>
+    <div class="comanda-secao">
+      <label class="rotulo" for="cupom">Cupom de desconto</label>
+      <div class="linha-input"><input class="input" id="cupom" style="text-transform:uppercase" autocomplete="off"><button type="button" class="botao" id="aplicar-cupom">Aplicar</button></div>
+    </div>
+    <div class="comanda-secao">
+      <div class="pagina-topo" style="margin:0 0 6px;align-items:center"><span class="rotulo" style="margin:0">Pagamento</span><div class="acoes"><button type="button" class="botao mini" id="adicionar-pagamento"><i data-lucide="plus"></i>Forma</button></div></div>
+      <div id="pagamentos"></div>
+      <small id="pagamento-restante" class="num"></small>
+    </div>
+    <div class="comanda-secao">
+      <div class="totais">
+        <div><span>Subtotal</span><span id="subtotal">R$ 0,00</span></div>
+        <div id="linha-desconto" hidden><span>Desconto</span><span id="desconto"></span></div>
+        <div id="linha-taxa" hidden><span>Taxa de entrega</span><span id="taxa-total"></span></div>
+        <div class="final"><span>Total</span><span id="total">R$ 0,00</span></div>
+      </div>
+    </div>
+    <div class="comanda-secao">
+      <div class="aviso-erro" id="erros" role="alert" hidden></div>
+      <button type="button" class="botao primario grande" id="registrar">Registrar pedido</button>
+    </div>
+  </aside>
+</div>
+
+<div class="modal-fundo" id="modal-item" hidden>
+  <div class="modal largo" role="dialog" aria-modal="true" aria-labelledby="item-titulo">
+    <div class="modal-topo"><div><h3 id="item-titulo"></h3><p id="item-descricao"></p></div><button type="button" class="icone-botao" data-fechar-modal aria-label="Fechar"><i data-lucide="x"></i></button></div>
+    <div class="modal-corpo">
+      <div id="item-opcoes"></div>
+      <div class="campo" style="margin-top:15px"><label for="item-observacao">Observação</label><input class="input" id="item-observacao" maxlength="255" placeholder="Ex.: sem cebola, sem gelo"></div>
+    </div>
+    <div class="modal-rodape">
+      <span class="preco" id="item-preco"></span>
+      <span class="passo"><button type="button" id="item-menos" aria-label="Diminuir"><i data-lucide="minus"></i></button><span id="item-quantidade">1</span><button type="button" id="item-mais" aria-label="Aumentar"><i data-lucide="plus"></i></button></span>
+      <button type="button" class="botao primario" id="item-confirmar">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-fundo" id="modal-cliente" hidden>
+  <form class="modal largo" id="form-cliente" role="dialog" aria-modal="true" aria-labelledby="titulo-cliente">
+    <div class="modal-topo"><div><h3 id="titulo-cliente">Cadastro rápido de cliente</h3><p>O endereço é necessário para delivery.</p></div><button type="button" class="icone-botao" data-fechar-modal aria-label="Fechar"><i data-lucide="x"></i></button></div>
+    <div class="modal-corpo"><div class="campos">
+      <div class="campo"><label for="c-nome">Nome *</label><input class="input" id="c-nome" name="nome" required maxlength="120"></div>
+      <div class="campo"><label for="c-telefone">Telefone *</label><input class="input" id="c-telefone" name="telefone" required placeholder="(47) 99999-0000"></div>
+      <div class="campo"><label for="c-email">E-mail</label><input class="input" id="c-email" name="email" type="email"></div>
+      <div class="campo"><label for="c-cep">CEP</label><input class="input" id="c-cep" name="cep" placeholder="89200-000"></div>
+      <div class="campo"><label for="c-logradouro">Logradouro</label><input class="input" id="c-logradouro" name="logradouro"></div>
+      <div class="campo"><label for="c-numero">Número</label><input class="input" id="c-numero" name="numero"></div>
+      <div class="campo"><label for="c-complemento">Complemento</label><input class="input" id="c-complemento" name="complemento"></div>
+      <div class="campo"><label for="c-bairro">Bairro</label><input class="input" id="c-bairro" name="bairro"></div>
+      <div class="campo"><label for="c-cidade">Cidade</label><input class="input" id="c-cidade" name="cidade"></div>
+      <div class="campo"><label for="c-uf">UF</label><input class="input" id="c-uf" name="uf" maxlength="2" style="text-transform:uppercase"></div>
+    </div></div>
+    <div class="modal-rodape"><button type="button" class="botao" data-fechar-modal>Voltar</button><button type="submit" class="botao primario">Cadastrar</button></div>
+  </form>
+</div>
+{{ formas_pagamento|json_script:"formas-pagamento" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/novo-pedido.js' %}"></script>{% endblock %}

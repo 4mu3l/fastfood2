@@ -1,0 +1,91 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}{% endblock %} | Sabor &amp; Cia</title>
+  <link rel="icon" href="{% static 'img/icone.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/estilo.css' %}">
+</head>
+<body>
+{% block pagina %}
+<div class="app">
+  <nav class="menu">
+    <div class="menu-conteudo">
+      <div class="marca">
+        <span class="marca-icone"><i data-lucide="utensils"></i></span>
+        <div><strong>Sabor &amp; Cia</strong><small>Gestão</small></div>
+      </div>
+
+      {% with url=request.resolver_match.url_name %}
+      <h3>Operação</h3>
+      {% if eh_atendente %}
+      <a href="{% url 'inicio' %}" class="{% if url == 'inicio' %}ativo{% endif %}"><i data-lucide="layout-dashboard"></i>Início</a>
+      <a href="{% url 'pedido_novo' %}" class="{% if url == 'pedido_novo' %}ativo{% endif %}"><i data-lucide="circle-plus"></i>Novo pedido</a>
+      <a href="{% url 'pedidos' %}" class="{% if url == 'pedidos' or url == 'pedido_detalhe' %}ativo{% endif %}"><i data-lucide="receipt-text"></i>Pedidos</a>
+      {% endif %}
+      <a href="{% url 'acompanhamento' %}" class="{% if secao == 'acompanhamento' %}ativo{% endif %}"><i data-lucide="columns-3"></i>Acompanhamento</a>
+      {% if eh_atendente %}
+      <a href="{% url 'entregas' %}" class="{% if secao == 'entregas' %}ativo{% endif %}"><i data-lucide="bike"></i>Entregas</a>
+      <a href="{% url 'clientes' %}" class="{% if secao == 'clientes' %}ativo{% endif %}"><i data-lucide="users"></i>Clientes</a>
+      {% endif %}
+      {% if eh_gerente %}
+      <h3>Cardápio</h3>
+      <a href="{% url 'produtos' %}" class="{% if secao == 'produtos' %}ativo{% endif %}"><i data-lucide="sandwich"></i>Produtos</a>
+      <a href="{% url 'categorias' %}" class="{% if secao == 'categorias' %}ativo{% endif %}"><i data-lucide="tags"></i>Categorias</a>
+      <a href="{% url 'variacoes' %}" class="{% if secao == 'variacoes' %}ativo{% endif %}"><i data-lucide="sliders-horizontal"></i>Variações</a>
+      <a href="{% url 'tipos-variacao' %}" class="{% if secao == 'tipos-variacao' %}ativo{% endif %}"><i data-lucide="list"></i>Tipos de variação</a>
+      <a href="{% url 'adicionais' %}" class="{% if secao == 'adicionais' %}ativo{% endif %}"><i data-lucide="badge-plus"></i>Adicionais</a>
+      <a href="{% url 'combos' %}" class="{% if secao == 'combos' %}ativo{% endif %}"><i data-lucide="package"></i>Combos</a>
+      <a href="{% url 'mesas' %}" class="{% if secao == 'mesas' %}ativo{% endif %}"><i data-lucide="armchair"></i>Mesas</a>
+      {% endif %}
+      {% if eh_cozinha %}
+      <h3>Estoque</h3>
+      <a href="{% url 'ingredientes' %}" class="{% if secao == 'ingredientes' %}ativo{% endif %}"><i data-lucide="carrot"></i>Ingredientes</a>
+      <a href="{% url 'movimentacoes' %}" class="{% if secao == 'movimentacoes' %}ativo{% endif %}"><i data-lucide="arrow-left-right"></i>Movimentações</a>
+      {% endif %}
+      {% if eh_gerente %}
+      <a href="{% url 'fornecedores' %}" class="{% if secao == 'fornecedores' %}ativo{% endif %}"><i data-lucide="truck"></i>Fornecedores</a>
+      <h3>Promoções</h3>
+      <a href="{% url 'promocoes' %}" class="{% if secao == 'promocoes' %}ativo{% endif %}"><i data-lucide="percent"></i>Promoções</a>
+      <a href="{% url 'cupons' %}" class="{% if secao == 'cupons' %}ativo{% endif %}"><i data-lucide="ticket-percent"></i>Cupons</a>
+      <a href="{% url 'avaliacoes' %}" class="{% if secao == 'avaliacoes' %}ativo{% endif %}"><i data-lucide="star"></i>Avaliações</a>
+      <h3>Equipe e gestão</h3>
+      <a href="{% url 'funcionarios' %}" class="{% if secao == 'funcionarios' %}ativo{% endif %}"><i data-lucide="id-card"></i>Funcionários</a>
+      <a href="{% url 'cargos' %}" class="{% if secao == 'cargos' %}ativo{% endif %}"><i data-lucide="briefcase"></i>Cargos</a>
+      <a href="{% url 'entregadores' %}" class="{% if secao == 'entregadores' %}ativo{% endif %}"><i data-lucide="bike"></i>Entregadores</a>
+      <a href="{% url 'taxas' %}" class="{% if secao == 'taxas' %}ativo{% endif %}"><i data-lucide="map-pin"></i>Taxas de entrega</a>
+      <a href="{% url 'relatorio' %}" class="{% if secao == 'relatorio' %}ativo{% endif %}"><i data-lucide="chart-column"></i>Relatório</a>
+      {% endif %}
+      {% endwith %}
+    </div>
+  </nav>
+
+  <div class="principal">
+    <header class="topo">
+      <button type="button" class="icone botao-menu" aria-label="Abrir menu"><i data-lucide="menu"></i></button>
+      <h1>{% block titulo_topo %}{% endblock %}</h1>
+      <div class="usuario">
+        <strong>{{ user.username }}</strong>
+        <small>{% for grupo in user.groups.all %}{{ grupo.name }}{% if not forloop.last %}, {% endif %}{% empty %}{% if user.is_superuser %}Administrador{% endif %}{% endfor %}</small>
+      </div>
+      <form method="post" action="{% url 'sair' %}">
+        {% csrf_token %}
+        <button class="icone" type="submit" title="Sair" aria-label="Sair"><i data-lucide="log-out"></i></button>
+      </form>
+    </header>
+
+    <main class="conteudo">
+      {% for mensagem in messages %}
+      <div class="mensagem {{ mensagem.tags }}">{{ mensagem }}</div>
+      {% endfor %}
+      {% block conteudo %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}
+<script src="{% static 'vendor/lucide.min.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

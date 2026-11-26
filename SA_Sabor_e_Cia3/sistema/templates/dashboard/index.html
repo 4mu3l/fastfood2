@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load static sabor %}
+{% block conteudo %}
+<div id="dashboard" data-url-graficos="{% url 'core:api_graficos' %}">
+  <div class="kpis">
+    <div class="kpi destaque">
+      <div class="kpi-rotulo">Faturamento do dia<i data-lucide="circle-dollar-sign"></i></div>
+      <div class="kpi-valor">{{ kpi.faturamento_dia|brl }}</div>
+      <small>{{ hoje|date:"d/m/Y" }}</small>
+    </div>
+    <a class="kpi" href="{% url 'pedidos:pedido_lista' %}">
+      <div class="kpi-rotulo">Pedidos do dia<i data-lucide="receipt-text"></i></div>
+      <div class="kpi-valor">{{ kpi.pedidos_dia }}</div>
+      <small>Incluindo cancelados</small>
+    </a>
+    <a class="kpi" href="{% url 'pedidos:acompanhamento' %}">
+      <div class="kpi-rotulo">Em andamento<i data-lucide="flame"></i></div>
+      <div class="kpi-valor">{{ kpi.em_andamento }}</div>
+      <small>Recebidos até a entrega</small>
+    </a>
+    <a class="kpi" href="{% url 'cardapio:produto_lista' %}">
+      <div class="kpi-rotulo">Produtos<i data-lucide="sandwich"></i></div>
+      <div class="kpi-valor">{{ kpi.produtos }}</div>
+      <small>{{ kpi.produtos_disponiveis }} disponíveis</small>
+    </a>
+    <a class="kpi {% if kpi.estoque_baixo %}alerta{% endif %}" href="{% url 'estoque:ingrediente_lista' %}">
+      <div class="kpi-rotulo">Estoque baixo<i data-lucide="triangle-alert"></i></div>
+      <div class="kpi-valor">{{ kpi.estoque_baixo }}</div>
+      <small>Ingredientes no mínimo</small>
+    </a>
+  </div>
+
+  <div class="grade g-3-1">
+    <section class="cartao">
+      <div class="cartao-topo">
+        <div><h2>Vendas por período</h2><p>Faturamento diário, sem pedidos cancelados</p></div>
+        <div class="segmentos direita" id="periodo" role="group" aria-label="Período dos gráficos">
+          <button type="button" class="ativo" data-dias="7" aria-pressed="true">7 dias</button>
+          <button type="button" data-dias="30" aria-pressed="false">30 dias</button>
+          <button type="button" data-dias="90" aria-pressed="false">90 dias</button>
+        </div>
+      </div>
+      <div class="grafico"><canvas id="grafico-vendas" role="img" aria-label="Faturamento diário no período"></canvas><div class="vazio" data-vazio="grafico-vendas" hidden><strong>Sem vendas no período</strong></div></div>
+    </section>
+    <section class="cartao">
+      <div class="cartao-topo"><div><h2>Pedidos por status</h2><p>No período selecionado</p></div></div>
+      <div class="grafico"><canvas id="grafico-status" role="img" aria-label="Quantidade de pedidos por status"></canvas><div class="vazio" data-vazio="grafico-status" hidden><strong>Sem pedidos no período</strong></div></div>
+    </section>
+  </div>
+
+  <div class="grade g-2">
+    <section class="cartao">
+      <div class="cartao-topo"><div><h2>Produtos mais vendidos</h2><p>Unidades no período selecionado</p></div></div>
+      <div class="grafico baixo"><canvas id="grafico-produtos" role="img" aria-label="Produtos mais vendidos"></canvas><div class="vazio" data-vazio="grafico-produtos" hidden><strong>Sem vendas no período</strong></div></div>
+    </section>
+    <section class="cartao">
+      <div class="cartao-topo"><div><h2>Ingredientes com estoque baixo</h2><p>Saldo igual ou inferior ao mínimo</p></div><a class="botao mini direita" href="{% url 'estoque:ingrediente_lista' %}">Ver estoque</a></div>
+      {% if alertas %}
+      <ul class="lista-simples">
+        {% for ingrediente in alertas %}
+        <li><span><strong>{{ ingrediente.nome }}</strong><small>{{ ingrediente.fornecedor.nome }}</small></span>
+          <span class="num"><strong>{{ ingrediente.quantidade_estoque|qtd }} {{ ingrediente.unidade }}</strong><small>mínimo {{ ingrediente.estoque_minimo|qtd }}</small></span></li>
+        {% endfor %}
+      </ul>
+      {% else %}<div class="vazio"><i data-lucide="circle-check"></i><strong>Estoque em dia</strong></div>{% endif %}
+    </section>
+  </div>
+
+  <div class="grade g-3-1">
+    <section class="cartao">
+      <div class="cartao-topo"><h2>Últimos pedidos</h2><a class="botao mini direita" href="{% url 'pedidos:pedido_lista' %}">Ver todos</a></div>
+      <div class="tabela-area">
+        <table>
+          <thead><tr><th>Pedido</th><th>Cliente</th><th>Modalidade</th><th>Horário</th><th class="dir">Total</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for pedido in ultimos %}
+            <tr>
+              <td class="forte"><a href="{% url 'pedidos:pedido_detalhe' pedido.pk %}">{{ pedido.codigo }}</a></td>
+              <td>{% if pedido.cliente %}{{ pedido.cliente.nome }}{% elif pedido.mesa %}{{ pedido.mesa }}{% else %}Balcão{% endif %}</td>
+              <td>{{ pedido.get_modalidade_display }}</td>
+              <td>{{ pedido.criado_em|date:"d/m H:i" }}</td>
+              <td class="moeda">{{ pedido.valor_total|brl }}</td>
+              <td><span class="selo {{ pedido.status|tom }}">{{ pedido.get_status_display }}</span></td>
+            </tr>
+            {% empty %}<tr><td colspan="6"><div class="vazio"><strong>Nenhum pedido registrado</strong></div></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="cartao">
+      <div class="cartao-topo"><div><h2>Ranking de 30 dias</h2><p>Por unidades vendidas</p></div></div>
+      {% if ranking %}
+      <ul class="lista-simples">
+        {% for linha in ranking %}
+        <li><span><strong>{{ forloop.counter }}. {{ linha.nome }}</strong><small>{{ linha.quantidade }} vendidos</small></span><span class="num">{{ linha.receita|brl }}</span></li>
+        {% endfor %}
+      </ul>
+      {% else %}<div class="vazio"><strong>Sem vendas no período</strong></div>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}

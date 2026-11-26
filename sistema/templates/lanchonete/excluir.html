@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Excluir {{ nome }}{% endblock %}
+{% block titulo_topo %}Excluir {{ nome }}{% endblock %}
+{% block conteudo %}
+<div class="cartao">
+  <div class="cartao-corpo">
+    <p>Tem certeza que deseja excluir <strong>{{ object }}</strong>? Esta ação não pode ser desfeita.</p>
+    <form method="post" class="rodape-form" style="margin-top:16px">
+      {% csrf_token %}
+      <a class="botao" href="{{ voltar }}">Cancelar</a>
+      <button class="botao perigo" type="submit">Excluir</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

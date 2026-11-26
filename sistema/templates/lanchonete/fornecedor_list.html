@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Fornecedores{% endblock %}
+{% block titulo_topo %}Fornecedores{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <p>Empresas que fornecem os ingredientes.</p>
+  <div class="direita"><a class="botao principal" href="{% url 'fornecedores_novo' %}"><i data-lucide="plus"></i>Cadastrar</a></div>
+</div>
+<div class="cartao tabela">
+  <table>
+    <tr><th>Fornecedor</th><th>Telefone</th><th>E-mail</th><th></th></tr>
+    {% for item in object_list %}
+    <tr>
+      <td>{{ item.nome }}</td><td>{{ item.telefone }}</td><td>{{ item.email|default:'-' }}</td>
+      {% include "lanchonete/_acoes.html" with editar="fornecedores_editar" excluir="fornecedores_excluir" %}
+    </tr>
+    {% empty %}
+    <tr><td colspan="4" class="vazio">Nenhum registro.</td></tr>
+    {% endfor %}
+  </table>
+  {% include "lanchonete/_paginas.html" %}
+</div>
+{% endblock %}

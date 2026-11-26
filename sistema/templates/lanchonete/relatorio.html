@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block titulo %}Relatório{% endblock %}
+{% block titulo_topo %}Relatório{% endblock %}
+{% block conteudo %}
+<form method="get" class="cabecalho">
+  <div class="campo"><label for="inicio">De</label><input id="inicio" type="date" name="inicio" value="{{ inicio|date:'Y-m-d' }}"></div>
+  <div class="campo"><label for="fim">Até</label><input id="fim" type="date" name="fim" value="{{ fim|date:'Y-m-d' }}"></div>
+  <button class="botao principal" type="submit" style="align-self:flex-end">Filtrar</button>
+</form>
+
+<div class="grade">
+  <div class="cartao tabela">
+    <div class="cartao-titulo"><h2>Produtos mais vendidos</h2></div>
+    <table>
+      <tr><th>Produto</th><th class="numero">Quantidade</th></tr>
+      {% for linha in mais_vendidos %}
+      <tr><td>{{ linha.produto__nome }}</td><td class="numero">{{ linha.quantidade }}</td></tr>
+      {% empty %}
+      <tr><td colspan="2" class="vazio">Nenhuma venda no período.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="cartao tabela">
+    <div class="cartao-titulo"><h2>Comissão por atendente ({{ percentual }}%)</h2></div>
+    <table>
+      <tr><th>Atendente</th><th class="numero">Pedidos</th><th class="numero">Vendas</th><th class="numero">Comissão</th></tr>
+      {% for linha in comissoes %}
+      <tr><td>{{ linha.atendente__nome }}</td><td class="numero">{{ linha.pedidos }}</td><td class="numero">R$ {{ linha.vendas }}</td><td class="numero">R$ {{ linha.comissao|floatformat:2 }}</td></tr>
+      {% empty %}
+      <tr><td colspan="4" class="vazio">Nenhuma venda no período.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+
+<div class="cartao tabela">
+  <div class="cartao-titulo"><h2>Consumo estimado de ingredientes</h2><span class="direita">quantidade vendida × receita dos produtos, combos e adicionais</span></div>
+  <table>
+    <tr><th>Ingrediente</th><th class="numero">Consumo estimado</th><th class="numero">Estoque atual</th></tr>
+    {% for ingrediente, gasto in consumo %}
+    <tr><td>{{ ingrediente.nome }}</td><td class="numero">{{ gasto|floatformat:2 }} {{ ingrediente.unidade }}</td><td class="numero">{{ ingrediente.quantidade_estoque }} {{ ingrediente.unidade }}</td></tr>
+    {% empty %}
+    <tr><td colspan="3" class="vazio">Nenhum consumo no período.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

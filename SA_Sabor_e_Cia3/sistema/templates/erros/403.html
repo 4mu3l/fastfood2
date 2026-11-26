@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<div class="pagina-erro"><b>403</b><h2>Acesso negado</h2><p>Seu perfil não tem permissão para abrir esta página.</p><a class="botao" href="{% url 'core:inicio' %}">Ir para o início</a></div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block titulo %}{{ titulo_pagina|default:"Gestão" }}{% endblock %} | Sabor &amp; Cia</title>
+  <link rel="icon" href="{% static 'img/icone.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% block corpo %}
+<div class="app">
+  <aside class="menu" aria-label="Menu principal">
+    <a class="marca" href="{% url 'core:inicio' %}">
+      <span class="marca-icone"><i data-lucide="utensils"></i></span>
+      <span><strong>Sabor &amp; Cia</strong><small>Gestão</small></span>
+    </a>
+    <nav>
+      {% for secao in menu %}
+      <div class="menu-secao">
+        <h2>{{ secao.titulo }}</h2>
+        {% for item in secao.itens %}
+        <a href="{{ item.url }}" {% if item.ativo %}class="ativo" aria-current="page"{% endif %}>
+          <i data-lucide="{{ item.icone }}"></i>{{ item.rotulo }}
+        </a>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </nav>
+  </aside>
+  <div class="menu-fundo"></div>
+  <div class="principal">
+    <header class="topo">
+      <button type="button" class="icone-botao menu-botao" aria-label="Abrir menu"><i data-lucide="menu"></i></button>
+      <h1>{% block titulo_topo %}{{ titulo_pagina }}{% endblock %}</h1>
+      <div class="topo-direita">
+        <div class="usuario">
+          <span class="avatar" aria-hidden="true">{{ nome_usuario|slice:":1"|upper }}</span>
+          <div><strong>{{ nome_usuario }}</strong><small>{{ perfil_usuario }}</small></div>
+        </div>
+        <form method="post" action="{% url 'core:logout' %}">
+          {% csrf_token %}
+          <button class="icone-botao" type="submit" aria-label="Sair" title="Sair"><i data-lucide="log-out"></i></button>
+        </form>
+      </div>
+    </header>
+    <main class="conteudo">{% block conteudo %}{% endblock %}</main>
+  </div>
+</div>
+<div class="modal-fundo" id="modal-excluir" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-excluir">
+    <div class="modal-topo">
+      <div><h3 id="titulo-excluir">Confirmar exclusão</h3><p>Excluir <strong data-nome></strong>? Esta ação não pode ser desfeita.</p></div>
+      <button type="button" class="icone-botao" data-fechar-modal aria-label="Fechar"><i data-lucide="x"></i></button>
+    </div>
+    <form method="post" class="modal-rodape">
+      {% csrf_token %}
+      <button type="button" class="botao" data-fechar-modal>Voltar</button>
+      <button type="submit" class="botao perigo">Excluir</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div id="mensagens-servidor" hidden>
+  {% for mensagem in messages %}<span data-mensagem="{{ mensagem }}" data-tipo="{{ mensagem.tags }}"></span>{% endfor %}
+</div>
+<script src="{% static 'vendor/lucide.min.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

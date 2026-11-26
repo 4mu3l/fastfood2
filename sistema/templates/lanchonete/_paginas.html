@@ -1,0 +1,9 @@
+{% if is_paginated %}
+<div class="cartao-titulo" style="border-top:1px solid var(--borda);border-bottom:0">
+  Página {{ page_obj.number }} de {{ paginator.num_pages }}
+  <span class="direita">
+    {% if page_obj.has_previous %}<a class="botao pequeno" href="?page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
+    {% if page_obj.has_next %}<a class="botao pequeno" href="?page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}
+  </span>
+</div>
+{% endif %}

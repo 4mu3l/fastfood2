@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Avaliações{% endblock %}
+{% block titulo_topo %}Avaliações{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <p>Notas dadas pelos clientes aos pedidos entregues.</p>
+</div>
+<div class="cartao tabela">
+  <table>
+    <tr><th>Pedido</th><th>Nota</th><th>Comentário</th><th>Data</th></tr>
+    {% for item in object_list %}
+    <tr>
+      <td><a href="{% url 'pedido_detalhe' item.pedido_id %}"><strong>#{{ item.pedido_id }}</strong></a></td><td>{{ item.nota }} de 5</td><td>{{ item.comentario|default:'-' }}</td><td>{{ item.data|date:'d/m/Y' }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4" class="vazio">Nenhum registro.</td></tr>
+    {% endfor %}
+  </table>
+  {% include "lanchonete/_paginas.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% comment %} Mostra todos os campos de um formulário, com rótulo, ajuda e erros. {% endcomment %}
+{{ form.non_field_errors }}
+<div class="campos">
+  {% for campo in form.visible_fields %}
+  <div class="campo" id="campo-{{ campo.name }}">
+    <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+    {{ campo }}
+    {% if campo.help_text %}<div class="ajuda">{{ campo.help_text }}</div>{% endif %}
+    {{ campo.errors }}
+  </div>
+  {% endfor %}
+  {% for campo in form.hidden_fields %}{{ campo }}{% endfor %}
+</div>
